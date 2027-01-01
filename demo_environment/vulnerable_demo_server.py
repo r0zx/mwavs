@@ -74,6 +74,54 @@ class VulnerableHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
 
+        # 5. Path Traversal / LFI Endpoint (simulated signatures)
+        if parsed.path == '/lfi':
+            file_param = params.get('file', ['welcome.txt'])[0]
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.end_headers()
+            lower_file = file_param.lower()
+            if 'etc/passwd' in lower_file:
+                self.wfile.write(b"root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n")
+            elif 'win.ini' in lower_file:
+                self.wfile.write(b"[fonts]\n[extensions]\n[files]\n")
+            else:
+                self.wfile.write(f"Showing file: {file_param}\n".encode('utf-8'))
+            return
+
+        # 6. IDOR Endpoint
+        if parsed.path == '/idor':
+            obj_id = params.get('id', ['1'])[0]
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.end_headers()
+            if obj_id == '1':
+                body = (
+                    "<html><body><h1>User Profile</h1>"
+                    "<p>ID: 1 | User: alice | Role: standard | Email: alice@example.local | "
+                    "Department: Engineering | Status: active</p></body></html>"
+                )
+            else:
+                body = (
+                    f"<html><body><h1>User Profile</h1>"
+                    f"<p>ID: {obj_id} | User: bob_admin | Role: administrator | Email: bob@example.local | "
+                    f"Department: Security Operations | API Token: demo-secret-token-998877665544332211 | "
+                    f"Notes: Internal privileged account record</p></body></html>"
+                )
+            self.wfile.write(body.encode('utf-8'))
+            return
+
+        # 7. Permissive CORS Endpoint
+        if parsed.path == '/cors':
+            origin = self.headers.get('Origin', '*')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Access-Control-Allow-Credentials', 'true')
+            self.end_headers()
+            self.wfile.write(b'{"user": "alice", "role": "admin"}')
+            return
+
         # 5. Default Home Page
         if parsed.path == '/' or parsed.path == '/index.html':
             self.send_response(200)

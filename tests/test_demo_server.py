@@ -80,11 +80,22 @@ def test_dir_plugin_finds_admin(demo_server_url):
     assert any("/admin" in p for p in paths)
 
 
-def test_lfi_and_idor_instantiate_and_run(demo_server_url):
-    lfi_res = _run_plugin("lfi", f"{demo_server_url}/xss?query=test")
-    idor_res = _run_plugin("idor", f"{demo_server_url}/sqli?id=1")
-    assert lfi_res.completed and not lfi_res.errors
-    assert idor_res.completed and not idor_res.errors
+def test_lfi_plugin_against_demo(demo_server_url):
+    res = _run_plugin("lfi", f"{demo_server_url}/lfi?file=welcome.txt")
+    assert res.completed and not res.errors
+    assert res.has_findings
+
+
+def test_idor_plugin_against_demo(demo_server_url):
+    res = _run_plugin("idor", f"{demo_server_url}/idor?id=1")
+    assert res.completed and not res.errors
+    assert res.has_findings
+
+
+def test_cors_plugin_against_demo(demo_server_url):
+    res = _run_plugin("cors", f"{demo_server_url}/cors")
+    assert res.completed and not res.errors
+    assert res.has_findings
 
 
 def test_js_xss_accepted_by_cli():

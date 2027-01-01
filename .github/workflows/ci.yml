@@ -22,8 +22,24 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt ruff
           pip install -e .
+
+      - name: Lint with ruff
+        run: ruff check mwavs tests demo_environment cyber_console.py --select E9,F63,F7,F82
 
       - name: Run pytest suite
         run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t mwavs:ci .
+
+      - name: Verify container CLI
+        run: docker run --rm mwavs:ci --help
