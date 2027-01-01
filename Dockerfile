@@ -8,11 +8,10 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /var/lib/apt/lists/*
 
 COPY . .
-RUN pip install --no-cache-dir -e .
+RUN pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir --no-deps -e .
 
 RUN useradd -m mwavs
 USER mwavs
 
-ENTRYPOINT ["python", "-m", "scanner.cli.main"]
+ENTRYPOINT ["python", "-m", "mwavs.cli.main"]
 CMD ["--help"]
-EOF

@@ -218,8 +218,9 @@ class XSSPlugin(ActivePlugin):
             # Get payloads for this context
             payloads = self._get_context_payloads(reflection_context, marker)
             
+            found_in_context = False
             for payload_template in payloads:
-                if self.should_stop():
+                if self.should_stop() or found_in_context:
                     break
                 
                 payload = payload_template.format(marker=marker)
@@ -233,8 +234,7 @@ class XSSPlugin(ActivePlugin):
                     
                     if finding:
                         findings.append(finding)
-                        
-                        # If we found XSS, we can stop testing this parameter
+                        found_in_context = True
                         if self.config.plugins.stop_on_first_finding:
                             return findings
                         break

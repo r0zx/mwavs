@@ -15,6 +15,9 @@ rich>=13.0.0
 # Asynchronous HTTP Engine
 aiohttp>=3.9.0
 
+# Headless Browser Rendering (for js_xss plugin)
+playwright>=1.40.0
+
 # Unit and Regression Testing
 pytest>=7.4.0
 pytest-cov>=4.1.0

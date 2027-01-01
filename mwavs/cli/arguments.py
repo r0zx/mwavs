@@ -338,7 +338,10 @@ def _validate_arguments(args: argparse.Namespace, parser: argparse.ArgumentParse
         parser.error("URL must start with http:// or https://")
     
     # Validate scan mode
-    valid_modes = {'all', 'manual', 'xss', 'sqli', 'dir', 'cors', 'ssrf', 'openredirect', 'headers', 'lfi', 'idor'}
+    valid_modes = {
+        'all', 'manual', 'xss', 'js_xss', 'sqli', 'dir',
+        'cors', 'ssrf', 'openredirect', 'headers', 'lfi', 'idor'
+    }
     scan_modes = [m.strip().lower() for m in args.scan.split(',')]
     
     for mode in scan_modes:

@@ -15,7 +15,7 @@ from rich.prompt import Prompt
 from rich.text import Text
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-MWAVS_DIR = os.path.join(ROOT_DIR, "mwavs-main-original")
+MWAVS_DIR = ROOT_DIR
 REPORTS_DIR = os.path.join(ROOT_DIR, "reports")
 DEMO_DIR = os.path.join(ROOT_DIR, "demo_environment")
 PYTHON_EXE = sys.executable
@@ -95,8 +95,10 @@ def list_all_reports():
 
 def start_local_server_prompt():
     server_script = os.path.join(DEMO_DIR, "vulnerable_demo_server.py")
-    cmd = f'start "MWAVS Controlled Testbed" "{PYTHON_EXE}" "{server_script}" 8888'
-    os.system(cmd)
+    if os.name == "nt":
+        subprocess.Popen([PYTHON_EXE, server_script, "8888"], creationflags=subprocess.CREATE_NEW_CONSOLE)
+    else:
+        subprocess.Popen([PYTHON_EXE, server_script, "8888"], start_new_session=True)
     console.print("[bold green][+] Testbed web server launched on http://127.0.0.1:8888/[/bold green]")
     time.sleep(1.5)
 

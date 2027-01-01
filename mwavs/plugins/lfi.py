@@ -62,46 +62,59 @@ class PathTraversalPlugin(ActivePlugin):
             for param_name, param_value, location in injection_points:
                 if self.should_stop():
                     break
-
-                for payload in self.LFI_PAYLOADS:
-                    if self.should_stop():
-                        break
-
-                    try:
-                        req = self._build_test_request(target, param_name, payload, location, context)
-                        resp = engine.request(req)
-                        result.requests_made += 1
-
-                        matched_evidence = self._check_signatures(resp.text)
-                        if matched_evidence:
-                            finding = self.create_finding(
-                                vulnerability_type="Path Traversal / Local File Inclusion",
-                                url=target,
-                                severity="high",
-                                confidence=95.0,
-                                parameter=param_name,
-                                payload=payload,
-                                evidence=matched_evidence,
-                                description=(
-                                    f"Path Traversal vulnerability detected in parameter '{param_name}'. "
-                                    f"Injected traversal payload '{payload}' revealed sensitive system file content."
-                                ),
-                                remediation=(
-                                    "Validate user input before processing. Use an allowlist of permitted file names, "
-                                    "avoid passing file paths directly from user input, or use path canonicalization "
-                                    "and verify that the resolved path stays within the base directory."
-                                ),
-                                response_data={'status_code': resp.status_code, 'evidence': matched_evidence[:200]}
-                            )
-                            result.add_finding(finding)
-                            break
-                    except RequestException:
-                        continue
+                for finding in self.test_parameter(engine, target, param_name, param_value, location, context):
+                    result.add_finding(finding)
+                    result.requests_made += 1
         except Exception as e:
             result.add_error(f"LFI scan failed: {str(e)}")
             self.logger.error(f"LFI error: {e}")
 
         return self.postprocess(result)
+
+    def test_parameter(
+        self,
+        engine: HTTPEngine,
+        target: str,
+        param_name: str,
+        param_value: str,
+        location: str,
+        context: PluginContext
+    ) -> List[Finding]:
+        """Test a parameter for path traversal / LFI."""
+        findings = []
+        for payload in self.LFI_PAYLOADS:
+            if self.should_stop():
+                break
+
+            try:
+                req = self._build_test_request(target, param_name, payload, location, context)
+                resp = engine.request(req)
+
+                matched_evidence = self._check_signatures(resp.text)
+                if matched_evidence:
+                    findings.append(self.create_finding(
+                        vulnerability_type="Path Traversal / Local File Inclusion",
+                        url=target,
+                        severity="high",
+                        confidence=95.0,
+                        parameter=param_name,
+                        payload=payload,
+                        evidence=matched_evidence,
+                        description=(
+                            f"Path Traversal vulnerability detected in parameter '{param_name}'. "
+                            f"Injected traversal payload '{payload}' revealed sensitive system file content."
+                        ),
+                        remediation=(
+                            "Validate user input before processing. Use an allowlist of permitted file names, "
+                            "avoid passing file paths directly from user input, or use path canonicalization "
+                            "and verify that the resolved path stays within the base directory."
+                        ),
+                        response_data={'status_code': resp.status_code, 'evidence': matched_evidence[:200]}
+                    ))
+                    break
+            except RequestException:
+                continue
+        return findings
 
     def _check_signatures(self, response_text: str) -> Optional[str]:
         for pattern, desc in self.FILE_SIGNATURES:

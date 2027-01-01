@@ -270,22 +270,23 @@ class SSRFPlugin(ActivePlugin):
             engine, target, param_name, "http://example.com", location, context
         )
         
-        for localhost_variant in self.INTERNAL_IPS:
+        for localhost_variant in self.INTERNAL_IPS[:4]:
             if self.should_stop():
                 break
             
-            for port in [80, 8080, 443]:
+            for port in [80, 8080]:
                 payload = f"http://{localhost_variant}:{port}/"
                 
-                # Try with bypass techniques
+                # Try bypass techniques only for the primary 127.0.0.1 variant
                 payloads_to_try = [payload]
-                for bypass_func in self.BYPASS_TECHNIQUES[:5]:  # Limit bypasses
-                    try:
-                        bypassed = bypass_func(payload)
-                        if bypassed != payload:
-                            payloads_to_try.append(bypassed)
-                    except Exception:
-                        pass
+                if localhost_variant == "127.0.0.1":
+                    for bypass_func in self.BYPASS_TECHNIQUES[:3]:
+                        try:
+                            bypassed = bypass_func(payload)
+                            if bypassed != payload:
+                                payloads_to_try.append(bypassed)
+                        except Exception:
+                            pass
                 
                 for test_payload in payloads_to_try:
                     try:
@@ -483,7 +484,8 @@ class SSRFPlugin(ActivePlugin):
                 .params(params)
                 .headers(context.headers)
                 .cookies(context.cookies)
-                .timeout(10)  # Shorter timeout for SSRF
+                .no_redirects()
+                .timeout(3)  # Short timeout for SSRF probes
                 .build()
             )
         else:
@@ -496,7 +498,8 @@ class SSRFPlugin(ActivePlugin):
                 .data(body_params)
                 .headers(context.headers)
                 .cookies(context.cookies)
-                .timeout(10)
+                .no_redirects()
+                .timeout(3)
                 .build()
             )
         

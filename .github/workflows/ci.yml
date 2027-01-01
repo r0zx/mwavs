@@ -23,8 +23,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install -e .
 
       - name: Run pytest suite
-        env:
-          PYTHONPATH: mwavs-main-original
-        run: pytest mwavs-main-original/tests -v
+        run: pytest -v

@@ -645,11 +645,12 @@ def main(args: Optional[List[str]] = None):
 
         
 
-        # Return exit code based on findings
-
+        # Return exit code based on findings or plugin failures
+        has_errors = any(not r.completed for r in results.values())
         critical_high = len([f for f in all_findings if f.severity in ('critical', 'high')])
-
-        return 1 if critical_high > 0 else 0
+        if critical_high > 0:
+            return 1
+        return 2 if has_errors else 0
 
     
 

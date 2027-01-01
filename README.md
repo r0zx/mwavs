@@ -73,15 +73,8 @@ python demo_environment/vulnerable_demo_server.py 8888
 
 ## Tests
 
-```powershell
-# PowerShell
-$env:PYTHONPATH="mwavs-main-original"
-pytest mwavs-main-original/tests -v
-```
-
 ```bash
-# Linux / macOS
-PYTHONPATH=mwavs-main-original pytest mwavs-main-original/tests -v
+pytest -v
 ```
 
 ## Layout
@@ -91,15 +84,12 @@ mwavs/
 ├── cyber_console.py        # Interactive terminal console
 ├── run_mwavs.bat           # Windows CLI wrapper
 ├── requirements.txt        # Python dependencies
+├── setup.py                # Package configuration
+├── Dockerfile              # Container build
 ├── demo_environment/       # Local vulnerable test server
 ├── reports/                # Generated scan reports
-└── mwavs-main-original/    # Core engine, plugins, reporters, and tests
-    ├── mwavs/
-    │   ├── cli/
-    │   ├── core/
-    │   ├── plugins/
-    │   └── reports/
-    └── tests/
+├── mwavs/                  # Core engine, plugins, reporters, and CLI
+└── tests/                  # Unit and demo-server tests
 ```
 
 ## License

@@ -402,24 +402,21 @@ class DirectoryEnumPlugin(BasePlugin):
     
     def _is_soft_404(self, response: ResponseWrapper) -> bool:
         """Detect soft 404 pages that return 200 but are actually 404s."""
-        # Compare with baseline 404
+        body_lower = response.text.lower()
+
+        # Only compare content length against baseline when baseline itself was a soft-404 (not a real 404)
         if self._baseline_404:
-            # Check content length similarity
-            baseline_len = self._baseline_404.content_length
-            response_len = response.content_length
-            
-            # If lengths are very similar, likely soft 404
-            if abs(baseline_len - response_len) < 50:
-                return True
-            
-            # Check for 404 patterns
-            body_lower = response.text.lower()
+            if self._baseline_404.status_code != 404:
+                baseline_len = self._baseline_404.content_length
+                response_len = response.content_length
+                if abs(baseline_len - response_len) < 50:
+                    return True
+
             for pattern in self._baseline_404_patterns:
                 if pattern in body_lower:
                     return True
-        
+
         # Additional soft 404 detection
-        body_lower = response.text.lower()
         soft_404_indicators = [
             'not found',
             'page not found',
