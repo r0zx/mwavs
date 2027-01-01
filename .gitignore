@@ -1,15 +1,24 @@
-# Python
+# Python virtual environments & caches
+venv/
+.venv/
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Build artifacts
-build/
-dist/
+*.py[cod]
+*$py.class
+.pytest_cache/
 *.egg-info/
 
-# Virtual environments
-venv/
-.env/
+# Archives & local backups
+*.zip
+THE FINAL PROJECT THIS IS IT/
+docs_academic/
 
+# Generated scan outputs
+reports/*.html
+reports/*.json
+reports/*.txt
+!reports/.gitkeep
+
+# OS / IDE
+.vscode/
+.DS_Store
+Thumbs.db
